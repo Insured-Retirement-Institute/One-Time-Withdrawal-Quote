@@ -1,0 +1,135 @@
+{
+  "method": "POST",
+  "url": "https://api.your-company-domain.com/v3/policies/ABC12345/withdrawals/one-time-partials/quote",
+  "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+    "Authorization": "Bearer <token>",
+    "correlationId": "c0ffee00-1111-2222-3333-444455556666"
+  },
+  "query": {
+    "associatedFirmId": "DTCC",
+    "transactionSubType": "RMD"
+  },
+  "body": {
+    "effectiveDate": "2026-01-16",
+    "nsccParticipantId": "NSCC888",
+    "cusip": "0275IFOW4",
+    "allocationOption": "PRORATA",
+    "producer": {
+      "producerNumber": "PROD888",
+      "npn": "1111111111",
+      "crdNumber": "2222222222"
+    },
+    "transactionAmount": {
+      "requestedAmount": 750.00,
+      "amountType": "AMOUNT",
+      "disbursementType": "GROSS",
+      "disbursementPaymentForm": "ACH"
+    },
+    "fundDistributions": [
+      {
+        "fundId": "FUND-RMD1",
+        "fundName": "Balanced Fund",
+        "totalFundValue": null,
+        "requestedAmount": null
+      },
+      {
+        "fundId": "FUND-RMD2",
+        "fundName": "Equity Fund",
+        "totalFundValue": null,
+        "requestedAmount": null
+      }
+    ],
+    "rmdInfo": {
+      "rmdTaxYear": 2026,
+      "rmdAgeAtDistribution": 72,
+      "rmdSpouseDoB": "1955-01-01",
+      "rmdRequestedAmount": 750.00,
+      "rmdCalculationMethod": "UNIFORM_LIFETIME_TABLE",
+      "rmdPriorYearEndValue": 80000.00
+    },
+    "payeesOrBeneficiaries": [
+      {
+        "paymentForm": "ACH",
+        "allocationPercentage": 100,
+        "party": {
+          "taxId": "123456789",
+          "firstName": "Morgan",
+          "middleName": "B",
+          "lastName": "Lee",
+          "type": "INDIVIDUAL"
+        },
+        "bank": {
+          "bankId": "Bank_RMD",
+          "nameOnAccount": "Morgan Lee",
+          "accountStatus": "ACTIVE_BANK_ACCOUNT",
+          "accountType": "CHECKING",
+          "accountNumber": "123123123",
+          "routingNumber": "321321321",
+          "branchName": "Downtown Branch"
+        }
+      }
+    ],
+    "parties": [
+      {
+        "taxId": "123456789",
+        "firstName": "Morgan",
+        "middleName": "B",
+        "lastName": "Lee",
+        "type": "INDIVIDUAL",
+        "relationships": [
+          "OWNER"
+        ],
+        "paymentForm": "ACH",
+        "allocationPercentage": 100,
+        "bank": {
+          "bankId": "Bank_RMD",
+          "nameOnAccount": "Morgan Lee",
+          "accountStatus": "ACTIVE_BANK_ACCOUNT",
+          "accountType": "CHECKING",
+          "accountNumber": "123123123",
+          "routingNumber": "321321321",
+          "branchName": "Downtown Branch"
+        },
+        "address": {
+          "addressId": "Addr_RMD",
+          "addressType": "RESIDENCE",
+          "addressLine1": "300 Elm St",
+          "city": "Chicago",
+          "state": "IL",
+          "zipCode": "60601",
+          "country": "US"
+        }
+      }
+    ],
+    "taxWithholdingInstructions": [
+      {
+        "party": {
+          "taxId": "123456789",
+          "firstName": "Morgan",
+          "middleName": "B",
+          "lastName": "Lee",
+          "type": "INDIVIDUAL"
+        },
+        "taxWithholdingType": "FEDERAL",
+        "taxRateToUse": "USE_VALUES_ENTERED",
+        "filingStatus": "SINGLE",
+        "dollar": 15.00
+      }
+    ],
+    "charges": [
+      {
+        "chargeType": "WITHDRAWAL_CHARGE",
+        "isChargeWaived": false
+      }
+    ],
+    "forms": [
+      {
+        "documentControlNumber": "10001",
+        "name": "Original Application",
+        "number": "APP-2025-01"
+      }
+    ]
+  }
+}

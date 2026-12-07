@@ -1,19 +1,14 @@
+
 # IRI One-Time Withdrawal Quote API
 
-> **NOTE:** This repository is for the working group to use while drafting documentation and specifications before they are formally ratified.  Users outside of the working group should not begin implementing solutions based on the content in this repository as it is likely to change without notice.
-
+## Overview
 This document defines the **One-Time Withdrawal Quote** transaction as part of the broader IRI Digital First transformation effort. The transaction supports quote requests related to withdrawal eligibility, available amounts, tax considerations, and supporting data required prior to performing a withdrawal transaction (Partial Withdrawal, Full Surrender, or One-Time RMD).
 
 The initiative modernizes legacy XML/SOAP-based In-Force Transactions (IFT) into RESTful APIs for secure, scalable, and interoperable processing. It leverages industry standards and provides a unified approach for carriers, distributors, and solution providers.
 
-## Draft API Specifications
-
-The working group's draft OpenAPI specification is in the [draft-api-specs](./draft-api-specs) directory.  See [README.md](draft-api-specs/README.md) for more details.
+---
 
 ## Business Case
-
-The working group's draft business case documentation is available in this repository. Once the documentation is finalized, it will be formally published on the [IRI DFA Library of Standards](https://www.irionline.org/member-programs/operations-technology/digital-first-library-standards/).
-
 ### Problem Statement
 - Legacy quote processes depend on aging XML/SOAP interfaces that lack modern integration patterns.
 - There is no standardized industry-wide quote format, leading to inconsistent integrations.
@@ -65,12 +60,13 @@ Determines:
 The schema generally includes:
 
 - **Root Attributes:** status, errors, policyNumber, effectiveDate, cusip, freeWithdrawalAmount, tenPercentOfPurchasePayments, freeAmountGain, freeAmountPremium
-- **transactionAmounts:** appliedAmount, taxableAmount, totalChargeAmount, totalTaxWithheldAmount, netPaymentAmount, disbursementType
+- **transactionAmount:** appliedAmount, taxableAmount, totalChargeAmount, totalTaxWithheldAmount, netPaymentAmount, disbursementType
 - **Parties:** individual/entity identity, relationships, paymentForm, allocationPercentage, bank, address
 - **RMD Info Fields:** rmdTaxYear, rmdPriorYearEndValue, rmdSpouseDoB, rmdRequestedAmount, rmdAgeAtDistribution, rmdCalculationMethod
 - **Charges & Fees:** chargeType, chargeCategory, isChargeWaived, chargeWaiverReason, chargeAmount, loanDeduction
-- **Tax Qualification fields:** isTefraApplicable, isTemraApplicable, tefraValue, temraValue, isirc72qPenaltyApplied, taxablePortionRule (LIFO/FIFO)
-- **PayeeOrBeneficiary:** taxId, paymentForm, allocationPercentage, disbursementAmount
+- **Tax Qualification fields:** isTefraApplicable, isTemraApplicable, tefraValue, temraValue, isIrc72qPenaltyApplied, taxablePortionRule (LIFO/FIFO)
+- **payeesOrBeneficiaries:** taxId, paymentForm, allocationPercentage, disbursementAmount
+
 
 Each quote response delivers structured information supporting the corresponding withdrawal workflow.
 
@@ -87,28 +83,50 @@ All API operations—across synchronous and asynchronous processing models—adh
 ---
 
 ## Standard Error Schema
-Every error response—regardless of transaction type—includes:
+
+Every error response includes:
+
 - An HTTP status code in the **400–599** range
 - A structured and validated **error code**
-- A **timestamp** of when the error was generated
-- A safe, user‑friendly **Message**
-- A **field‑level** or **rule‑level** error collections
+- A **timestamp** indicating when the error occurred
+- A developer-focused **technical message** (`message`)
+- An optional **userMessage** suitable for display in client applications
+- A **correlationId** for cross-system tracing
+- Optional **retry guidance** (`isRetryable`)
+- A structured collection of **validation errors** (`validationErrors`)
 
 ---
 
-## Key Fields
+# Key Fields
 
 | Field | Description |
-|-------|-------------|
-| **correlationId** | Carries forward the inbound request’s correlation ID header to enable end‑to‑end traceability. |
-| **httpStatus** | Numeric HTTP status code (400–599) representing the type and severity of the failure. |
-| **code** | Structured identifier in the enforced format: `domain.category.subcategory`. Enables machine‑readable error handling. |
-| **message** | End‑user‑friendly explanation, safe to show in portals or consumer‑facing apps. |
-| **validationErrors** | Array describing domain/business rule violations; each entry requires its own code and message. |
+|----------|----------|
+| **httpStatus** | Numeric HTTP status code (400–599). |
+| **code** | Structured machine-readable error identifier in the format `domain.category.subcategory`. |
+| **correlationId** | Correlation identifier used for end-to-end request tracing across systems. |
+| **message** | Developer-facing explanation of the error intended for troubleshooting and support. |
+| **userMessage** | Optional end-user-friendly message suitable for display in portals or consumer-facing applications. |
+| **timestamp** | UTC timestamp indicating when the error was detected. |
+| **isRetryable** | Indicates whether resubmitting the same request may succeed. |
+| **validationErrors** | Optional collection of field-level or business-rule validation failures. |
+
+---
+
+# ValidationError Structure
+
+When validation or business-rule failures occur, the response may include one or more entries in `validationErrors`.
+
+| Field | Description |
+|----------|----------|
+| **code** | Machine-readable identifier for the specific validation failure. |
+| **message** | Developer-facing description of the validation issue. |
+| **userMessage** | Optional end-user-friendly validation message. |
+| **path** | JSON Pointer identifying the request field associated with the validation issue. |
 
 ---
 
 ## Purpose & Benefits
+
 This standardized error structure ensures:
 - A **predictable experience** across all APIs (synchronous + asynchronous)
 - Clear differentiation between **developer diagnostics** and **user‑safe messages**
@@ -118,13 +136,28 @@ This standardized error structure ensures:
 
 ---
 
-## Example Payloads
+## OpenAPI Specs
+Unified Swagger documentation for this quote endpoint is available in the `openapi-specs/` folder.
 
-Sample request/response payloads for each quote type, and the data dictionary, are in the [draft-api-specs](./draft-api-specs) directory. See [draft-api-specs/README.md](draft-api-specs/README.md) for the current draft versions:
+---
 
-- [PartialwithdrawalQuote](./draft-api-specs/PartialwithdrawalQuote/)
-- [FullSurrenderQuote](./draft-api-specs/FullSurrenderQuote/)
-- [OneTimeRMDQuote](./draft-api-specs/OneTimeRMDQuote/)
+## Change Submissions and Reporting Issues
+- Use the **Issues** tab of the repository to report bugs or enhancement requests.
+- **Security issues** should be reported directly to Katherine Dease at **kdease@irionline.org**.
+- Follow the standards governance workflow on the main page for contribution guidelines.
+
+
+---
+
+## Code of Conduct
+Refer to the repository’s **Code of Conduct** and **Style Guide** for contribution standards.
+
+---
+
+## How to Contribute
+- Fork the repository and submit pull requests.
+- Report issues using the **Issues** tab.
+- Join working groups: **hpikus@irionline.org**.
 
 ---
 
@@ -133,13 +166,23 @@ Sample request/response payloads for each quote type, and the data dictionary, a
 - **Distributor Business Owner:** [contact]
 - **Solution Provider Business Owner:** [contact]
 
-## How to engage, contribute, and give feedback
-- Please contact the business owners or IRI (hpikus@irionline.org) to get added to the working group discussions.
+---
 
-## Change submissions and reporting issues and bugs
+## Versioning
+- Uses semantic versioning for all updates.
+- Changes must be documented through commit messages and changelogs.
 
-Security issues and bugs should be reported directly to Katherine Dease kdease@irionline.org. Issues and bugs can be reported directly within the issues tab of a repository. Change requests should follow the standards governance workflow outlined on the [main page](https://github.com/Insured-Retirement-Institute).
-
-## Code of conduct
-
-See the [Digital-First-Specifications](https://github.com/Insured-Retirement-Institute/Digital-First-Specifications) repository
+v3.0.0 Highlights
+ 
+- **Error Handling Standardization:** Replaced the error model with the new IRI standardized error structure.
+- **Document Processing Support:** Added support for Forms metadata, including the new `forms` array and reusable `Form` schema for attachment-related processing.
+- **Producer Validation Enhancements:** Added producer information as a required component and standardized producer validation through the reusable `Producer` schema.
+- **RMD Enhancements:** Introduced dedicated request and response models for RMD processing and enhanced validation/documentation for RMD transaction handling.
+- **Charge Model Refactoring:** Split charge processing into dedicated request and response schemas to improve separation of request and calculated response data.
+- **Allocation Rule Simplification:** Standardized allocation processing using `PRORATA`, `SPECIFIED_FUNDS`, and `DEFAULT` options with enhanced conditional validation.
+- **Enum Standardization:** Standardized enum values across the API using consistent `UPPER_SNAKE_CASE` naming conventions.
+- **Payee and Party Enhancements:** Enhanced party and payee structures with reusable identity, relationship, address, and bank account models.
+- **Tax Withholding Validation Improvements:** Added conditional validation for withholding calculations, tax jurisdictions, and withholding selection methods.
+- **Payment Form Standardization:** Introduced reusable `PaymentForm` schema and standardized payment method values.
+- **Documentation Improvements:** Added comprehensive schema descriptions, examples, conditional validation rules, and business-rule documentation across requests and responses.
+ 
